@@ -1,0 +1,175 @@
+/* =====================================================================
+   NEW FEATURE: ستايل الميزات الجديدة
+   الشرح: هذا الملف منفصل عن style.css الأصلي حتى لا نغيّر التصميم الأصلي.
+   يحتوي على: (1) الثيم الفاتح  (2) لوحتي Machine Code و History
+   (3) التلميحات Tooltips  (4) تحسينات للشاشات الصغيرة
+   ===================================================================== */
+
+/* ---------- 1) الثيم الفاتح ----------
+   الفكرة: الألوان كلها متغيرات في :root داخل style.css (الثيم الداكن).
+   هنا نعيد تعريف نفس المتغيرات عندما تكون html[data-theme="light"].
+   لذلك تتغير الصفحة كلها بدون تعديل أي قاعدة أخرى. */
+html[data-theme="light"] {
+    --bg-primary: #f5f6fa;
+    --bg-secondary: #e4e8f2;
+    --bg-tertiary: #d5dbea;
+    --bg-editor: #ffffff;
+    --text-primary: #1f2335;
+    --text-secondary: #384063;
+    --text-muted: #5d668a;
+    --accent-blue: #2f5fd0;
+    --accent-green: #2e7d1e;
+    --accent-red: #c42848;
+    --accent-yellow: #8f5f00;
+    --accent-purple: #7a3fc2;
+    --accent-cyan: #0a7596;
+    --accent-orange: #c0560a;
+    --border-color: #b4bcd6;
+    --led-off: #b7ddc4;
+    --flag-on: #2f5fd0;
+    --flag-off: #b4bcd6;
+    --highlight-line: rgba(47, 95, 208, 0.14);
+    --scrollbar-thumb: #a6aecb;
+    --scrollbar-track: #eceff7;
+}
+
+/* الأزرار الملوّنة كانت بنص داكن على خلفية فاتحة؛ في الثيم الفاتح الخلفيات
+   أغمق فنجعل النص أبيض ليبقى مقروءاً */
+html[data-theme="light"] button:hover:not(:disabled),
+html[data-theme="light"] #btn-assemble,
+html[data-theme="light"] #btn-run,
+html[data-theme="light"] #btn-stop,
+html[data-theme="light"] .help-close-btn:hover {
+    color: #ffffff;
+}
+html[data-theme="light"] #btn-assemble:hover,
+html[data-theme="light"] #btn-run:hover:not(:disabled),
+html[data-theme="light"] #btn-stop:hover:not(:disabled) {
+    filter: brightness(1.12);
+}
+html[data-theme="light"] .trace-table td { border-bottom-color: rgba(100, 110, 150, 0.25); }
+html[data-theme="light"] .help-modal-overlay { background: rgba(30, 35, 60, 0.45); }
+
+/* شاشة الـ Terminal تبقى سوداء دائماً (كالطرفية الحقيقية) */
+
+/* ---------- 2) لوحتا Machine Code و Execution History ---------- */
+/* العمود الأيمن (flex عمودي) كان يضغط اللوحات ليتسع لها؛ نمنع الانكماش
+   فتحتفظ كل لوحة بحجمها ويظهر شريط تمرير للعمود كله */
+#right-panels > .panel { flex-shrink: 0; }
+#machine-body, #history-body { max-height: 190px; padding: 4px 8px; }
+
+.panel-note {
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 10px;
+    color: var(--text-muted);
+}
+
+.mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Cascadia Code', 'Consolas', monospace;
+    font-size: 11px;
+}
+.mini-table th {
+    position: sticky; top: 0;
+    background: var(--bg-secondary);
+    color: var(--text-muted);
+    text-align: left;
+    padding: 3px 6px;
+    border-bottom: 1px solid var(--border-color);
+}
+.mini-table td {
+    padding: 2px 6px;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
+}
+.mini-table td:last-child { white-space: normal; word-break: break-word; }
+.mini-table .mc-hex { color: var(--accent-orange); font-weight: 600; }
+.mini-table .mc-error { color: var(--accent-red); font-weight: 400; font-style: italic; }
+.mini-table tr.current td { background: var(--highlight-line); }
+.mini-table tr.selected td { background: var(--bg-tertiary); }
+#history-tbody tr:hover td { background: var(--bg-tertiary); cursor: pointer; }
+
+.history-detail {
+    padding: 4px 10px;
+    font-family: 'Cascadia Code', 'Consolas', monospace;
+    font-size: 10.5px;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+    word-break: break-word;
+}
+
+/* ---------- نافذة دليل التعليمات ---------- */
+.help-body .guide-cat {
+    color: var(--accent-purple);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+.help-body .guide-ar {
+    color: var(--accent-cyan);
+    margin: -4px 0 10px;
+}
+.help-body .guide-note {
+    background: var(--bg-secondary);
+    border-left: 3px solid var(--accent-yellow);
+    padding: 6px 10px;
+    border-radius: 3px;
+}
+
+/* ---------- 3) التلميحات Tooltips ---------- */
+#tooltip-box {
+    display: none;
+    position: fixed;
+    z-index: 5000;
+    max-width: 280px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    background: #14161f;
+    color: #e6e9f7;
+    border: 1px solid #4a5280;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.45;
+    text-transform: none;
+    letter-spacing: 0;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    pointer-events: none;           /* التلميح لا يلتقط الماوس فلا يومض */
+}
+html[data-theme="light"] #tooltip-box {
+    background: #25294a;
+    color: #ffffff;
+    border-color: #25294a;
+}
+
+/* أزرار شريط الأدوات لا تلتف على أكثر من سطر، وزر الثيم مضغوط */
+#toolbar button, #toolbar select, #toolbar label { white-space: nowrap; }
+#btn-theme { padding: 6px 10px; font-size: 15px; line-height: 1; }
+#btn-guide { padding: 6px 12px; }
+
+/* شريط الأدوات: إذا ضاق عرض الشاشة يلتف على سطرين بدل أن يقطع الأزرار.
+   لذلك نجعل الصفحة عموداً (flex): الشريط بارتفاعه الفعلي، و#app يأخذ الباقي
+   (في الأصل كان ارتفاع #app ثابتاً = 100vh - 52px فلا يتحمل شريطاً أعلى) */
+@media (min-width: 1025px) {
+    body { display: flex; flex-direction: column; }
+    #toolbar { height: auto; min-height: 52px; flex-wrap: wrap; row-gap: 6px; flex-shrink: 0; }
+    #app { height: auto; flex: 1 1 0; min-height: 0; }
+}
+
+/* ---------- 4) تحسينات الاستجابة للشاشات الصغيرة ----------
+   شريط الأدوات صار فيه زران إضافيان، فنسمح له بالالتفاف على الأسطر */
+@media (max-width: 1280px) {
+    #toolbar { height: auto; flex-wrap: wrap; row-gap: 6px; }
+    .toolbar-right { flex-wrap: wrap; }
+}
+@media (max-width: 1024px) {
+    #machine-body, #history-body { max-height: 220px; }
+}
+@media (max-width: 480px) {
+    .mini-table { font-size: 10px; }
+}
